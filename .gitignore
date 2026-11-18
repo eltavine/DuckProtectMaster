@@ -1,0 +1,27 @@
+.gradle/
+build/
+out/
+.idea/*
+*.iml
+
+# Local IDE metadata and run state
+.idea/**
+!.idea/
+!.idea/runConfigurations/
+!.idea/runConfigurations/start.xml
+
+# Local runtime output and serialized user state
+DuckProtect_*.log
+DuckProtect_*.txt
+DuckProtect_*.ser
+DuckProtect_LoadLog.txt
+DuckProtect_WarningLog.txt
+
+# Temporary and generated files
+*.tmp
+*.bak
+*.class
+!src/main/resources/duckprotect-templates/**/*.class
+hs_err_pid*.log
+replay_pid*.log
+

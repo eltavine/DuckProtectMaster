@@ -1,0 +1,26 @@
+package com.eltavine.duckprotectmaster.proguard.config.parser.ast;
+
+import com.eltavine.duckprotectmaster.exceptions.DuckProtectException;
+import com.eltavine.duckprotectmaster.proguard.ProGuardConfigTranslator;
+import com.eltavine.duckprotectmaster.proguard.config.parser.ProGuardConfigSimpleNode;
+
+import java.io.IOException;
+
+public class ASTProduction7 extends ProGuardConfigSimpleNode {
+    @Override
+    public void translate(Object object1, Object object) throws DuckProtectException, IOException {
+        ProGuardConfigTranslator proGuardConfigTranslator = (ProGuardConfigTranslator) object;
+        ASTLparenClause2 aSTLparenClause2 = (ASTLparenClause2) this.jjtGetParent();
+        int ba = this.jjtGetNumChildren();
+
+        for (int i = 0; i < ba; i++) {
+            ASTQuote122Clause aSTQuote122Clause = (ASTQuote122Clause) this.jjtGetChild(i);
+            aSTQuote122Clause.translate(this, proGuardConfigTranslator);
+            aSTLparenClause2.addFileFilter(aSTQuote122Clause.getValue());
+        }
+    }
+
+    public ASTProduction7() {
+        super(73);
+    }
+}
