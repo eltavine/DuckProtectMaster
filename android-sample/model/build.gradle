@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.library'
+    id 'com.eltavine.duckprotect.android'
+}
+
+duckProtect { enabled = !providers.gradleProperty('baseline').isPresent() }
+
+android {
+    namespace 'dev.duck.model'
+    compileSdk 35
+    defaultConfig { minSdk 21 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

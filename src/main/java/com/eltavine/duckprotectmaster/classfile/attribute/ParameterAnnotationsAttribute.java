@@ -7,7 +7,6 @@ package com.eltavine.duckprotectmaster.classfile.attribute;
 import com.eltavine.duckprotectmaster.exceptions.DuckProtectException;
 import com.eltavine.duckprotectmaster.config.IgnoreMissingReferencesSpec;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassResolver;
-import com.eltavine.duckprotectmaster.util.VisitableNode;
 import com.eltavine.duckprotectmaster.classfile.constpool.UsedConstantsCollector;
 import com.eltavine.duckprotectmaster.obfuscator.parameters.ChangedMethodDescriptor;
 import com.eltavine.duckprotectmaster.exceptions.DuckProtectProcessingException;
@@ -367,41 +366,13 @@ public abstract class ParameterAnnotationsAttribute extends AnnotationAttributeB
 
     @Override
     public void collectUsedConstants(final char c, final int n, final UsedConstantsCollector usedConstantsCollector, final char c2) {
-        final VisitableNode[] flowGuardNodes = ClassFileComponent.getFlowGuardNodes();
         usedConstantsCollector.markUsed(this.nameConstant, this, this.getParent());
-        Label_0126:
-        {
-            if (super.valid) {
-                int i;
-                int n2 = i = 0;
-                AnnotationEntry[][] array = this.parameterAnnotations;
-                Label_0047:
-                while (i < array.length) {
-                    int n3 = 0;
-                    int j = 0;
-                    AnnotationEntry[][] array2 = this.parameterAnnotations;
-                    while (true) {
-                        while (j < array2[n2].length) {
-                            final VisitableNode[] array4;
-                            final AnnotationEntry[] array3 = (AnnotationEntry[]) (array4 = this.parameterAnnotations[n2]);
-                            if (c2 > '\0') {
-                                array3[n3].collectUsedConstants('\0', 1103830477, usedConstantsCollector, '\u978d');
-                                n3 = (j = n3 + 1);
-                                array2 = this.parameterAnnotations;
-                            } else {
-                                if (array4 == null) {
-                                    break Label_0126;
-                                }
-                                i = n2;
-                                array = this.parameterAnnotations;
-                                continue Label_0047;
-                            }
-                        }
-                        ++n2;
-                        VisitableNode[] array4 = flowGuardNodes;
-                        continue;
-                    }
-                }
+        if (!super.valid) {
+            return;
+        }
+        for (AnnotationEntry[] parameter : this.parameterAnnotations) {
+            for (AnnotationEntry annotation : parameter) {
+                annotation.collectUsedConstants('\0', 1103830477, usedConstantsCollector, '\u978d');
             }
         }
     }

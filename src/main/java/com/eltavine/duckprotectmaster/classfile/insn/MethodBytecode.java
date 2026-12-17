@@ -4085,8 +4085,16 @@ public class MethodBytecode extends ClassFileComponent {
         return arrayList;
     }
 
+    private void writeCodeLength(DataOutputStream stream) throws IOException {
+        int length = getCodeLength();
+        if ((length < 1 || length > 65535) && getOwningClass().isAndroidTarget()) {
+            throw new IOException("Invalid Android input method length " + length + " in " + getQualifiedMethodName());
+        }
+        stream.writeInt(length);
+    }
+
     public void writeCode(DataOutputStream dataOutputStream) throws IOException {
-        dataOutputStream.writeInt(this.getCodeLength());
+        writeCodeLength(dataOutputStream);
 
         for (int i = 0; i < this.instructions.size(); i++) {
             ((Instruction) this.instructions.get(i)).writeTo(dataOutputStream);
@@ -4137,7 +4145,7 @@ public class MethodBytecode extends ClassFileComponent {
     }
 
     public void writeCodeRemapped(DataOutputStream dataOutputStream, Map map1) throws IOException {
-        dataOutputStream.writeInt(this.getCodeLength());
+        writeCodeLength(dataOutputStream);
 
         for (int i = 0; i < this.instructions.size(); i++) {
             ((Instruction) this.instructions.get(i)).writeRemapped(dataOutputStream, map1);

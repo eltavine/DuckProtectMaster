@@ -1484,7 +1484,8 @@ public class ReferenceObfuscator implements SyntheticClassFactory {
     }
 
     public static boolean supportsMethodHandles(ClassFileBase classFileBase) {
-        return classFileBase.supportsJava8() || !HiddenOptionFlags.NO_JAVA7_INDY && classFileBase.supportsJava7() && !classFileBase.isInterface();
+        return classFileBase.canEmitMethodHandles()
+                && (classFileBase.supportsJava8() || !HiddenOptionFlags.NO_JAVA7_INDY && !classFileBase.isInterface());
     }
 
     public Long createIndexedKey(int ba) {

@@ -18,6 +18,7 @@ import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassHierarchyQuery;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassMemberLookup;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassResolver;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.MethodOverrideAnalyzer;
+import com.eltavine.duckprotectmaster.config.AndroidTargetConfig;
 import com.eltavine.duckprotectmaster.config.HiddenOptionFlags;
 import com.eltavine.duckprotectmaster.engine.ProcessingStatistics;
 import com.eltavine.duckprotectmaster.exceptions.ClassFileFormatException;
@@ -634,8 +635,28 @@ public abstract class ClassFileBase extends ClassFileComponent implements Compar
         return this.accessFlags.isModule();
     }
 
+    private final AndroidTargetConfig androidTarget;
+
+    public final boolean isAndroidTarget() {
+        return androidTarget != null;
+    }
+
+    // Compiler bootstraps are passed through. Additional runtime lookup calls are disabled for the Android profile.
+    public final boolean canEmitMethodHandles() {
+        return !isAndroidTarget() && supportsJava7();
+    }
+
+    public final boolean canEmitThreadId() {
+        return !isAndroidTarget() && supportsJava19();
+    }
+
     public ClassFileBase(InputFileLocation inputFileLocation, byte[] classDigest, int creationKind) {
+        this(inputFileLocation, classDigest, creationKind, null);
+    }
+
+    protected ClassFileBase(InputFileLocation inputFileLocation, byte[] classDigest, int creationKind, AndroidTargetConfig target) {
         super(null);
+        this.androidTarget = target;
         this.inputLocations.add(inputFileLocation);
         if (!inputFileLocation.isPlainFile()) {
             this.fromArchive = true;

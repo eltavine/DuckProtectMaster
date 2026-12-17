@@ -701,7 +701,7 @@ public class StringEncryptor {
         );
         if (this.targetClass.supportsJava5()) {
             arrayList.add(new ConstantRefInstruction(184, resolvedMethodRefConstant));
-            if (this.targetClass.supportsJava19()) {
+            if (this.targetClass.canEmitThreadId()) {
                 ResolvedMethodRefConstant resolvedMethodRefConstant1 = constantPool1.getOrAddMethodRef(
                         "java/lang/Thread", "threadId", "()J", list1, classMemberLookup1, classResolver1
                 );

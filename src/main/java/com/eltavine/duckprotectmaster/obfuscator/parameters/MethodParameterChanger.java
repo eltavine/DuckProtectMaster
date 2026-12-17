@@ -1329,7 +1329,7 @@ public class MethodParameterChanger extends OpaquePredicateBase implements Synth
             ResolvedInterfaceMethodRef resolvedInterfaceMethodRef = constantPool1.getOrCreateInterfaceMethodRef(methodInfo3, list1);
             arrayList.add(Instruction.createLongConstantLoad(methodParamChangeNode.getPrimaryKey(), constantPool1, list1));
             arrayList.add(Instruction.createLongConstantLoad(methodParamChangeNode.getSecondaryKey(), constantPool1, list1));
-            if (programClass1.supportsJava7() && !HiddenOptionFlags.NO_METHOD_HANDLES_LOOKUP) {
+            if (programClass1.canEmitMethodHandles() && !HiddenOptionFlags.NO_METHOD_HANDLES_LOOKUP) {
                 ResolvedMethodRefConstant resolvedMethodRefConstant1 = constantPool1.getOrAddMethodRef(
                         "java/lang/invoke/MethodHandles", "lookup", "()Ljava/lang/invoke/MethodHandles$Lookup;", list1, classMemberLookup1, classResolver1
                 );
@@ -2675,7 +2675,7 @@ public class MethodParameterChanger extends OpaquePredicateBase implements Synth
         arrayList.add(Instruction.createLongConstantLoad(long1, constantPool1, list1));
         arrayList.add(Instruction.createLongConstantLoad(long2, constantPool1, list1));
         ba += 6;
-        if (programClass1.supportsJava7() && !HiddenOptionFlags.NO_METHOD_HANDLES_LOOKUP) {
+        if (programClass1.canEmitMethodHandles() && !HiddenOptionFlags.NO_METHOD_HANDLES_LOOKUP) {
             ResolvedMethodRefConstant resolvedMethodRefConstant1 = constantPool1.getOrAddMethodRef(
                     "java/lang/invoke/MethodHandles", "lookup", "()Ljava/lang/invoke/MethodHandles$Lookup;", list1, classMemberLookup1, classResolver1
             );

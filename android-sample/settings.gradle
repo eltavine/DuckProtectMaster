@@ -1,0 +1,16 @@
+pluginManagement {
+    includeBuild('../android-plugin')
+    repositories {
+        google { content { includeGroupByRegex 'com\\.android(\\..*)?|androidx\\..*|com\\.google\\.testing\\..*' } }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google { content { includeGroupByRegex 'com\\.android(\\..*)?|androidx\\..*|com\\.google\\.testing\\..*' } }
+        mavenCentral()
+    }
+}
+rootProject.name = 'duckprotect-android-sample'
+include ':app', ':model'

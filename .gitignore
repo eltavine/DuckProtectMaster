@@ -25,3 +25,7 @@ DuckProtect_WarningLog.txt
 hs_err_pid*.log
 replay_pid*.log
 
+
+# Android local SDK and Kotlin compiler state
+local.properties
+.kotlin/

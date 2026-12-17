@@ -45,6 +45,60 @@ java -jar build/libs/DuckProtectMaster.jar
 java -jar build/libs/DuckProtectMaster.jar <script-file>
 ```
 
+## Android Java / Kotlin
+
+Android 插件使用独立的 Gradle 构建。原有 `./gradlew jar`、GUI 和脚本入口不需要安装 Android SDK。Android 路径要求 JDK 17 或更高版本、数字形式的 `compileSdk` 和 `minSdk >= 21`。示例使用 Gradle 8.14.5、JDK 21、Android SDK 35 和 Kotlin 2.2.10，验证过 AGP 8.10.1 与 8.13.2。
+
+在 Android 工程的 `settings.gradle` 中将下面的 `includeBuild` 合并到已有的 `pluginManagement`，相对路径按两个工程的实际位置调整。保留完整的 DuckProtectMaster 仓库，插件会通过组合构建打包当前 JVM 引擎。
+
+```groovy
+pluginManagement {
+    includeBuild('../DuckProtectMaster/android-plugin')
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+```
+
+在需要保护的应用或库模块的 `build.gradle` 中应用插件。下列配置展示默认值以及一个可选的排除示例。
+
+```groovy
+plugins {
+    id 'com.android.application' // 库模块使用 com.android.library
+    id 'com.eltavine.duckprotect.android'
+}
+
+duckProtect {
+    enabled = true
+    buildTypes = ['release']
+    strings = true
+    numbers = false
+    flow = false
+    excludes = ['com.example.bridge.*', 'com.example.Entry']
+}
+```
+
+- `strings` 使用普通字符串变换，`numbers` 同时处理 int 和 long，`flow` 使用轻量控制流变换。关闭全部三项或设置 `enabled = false` 会跳过插件任务。`excludes` 默认空集，支持完整类名（含其内部类）和以 `.*` 结尾的包前缀（含子包）。
+- 每个 variant 单独启动 JVM，在 D8/R8 之前处理当前模块的 `Scope.PROJECT` class。Android 启动类路径、编译依赖与跳过的类只参与类型解析。缺少必要类型、类丢失、签名或 `kotlin.Metadata` 校验失败时，构建会报错。可在模块的 `build/intermediates/duckprotect/<variant>/classes.txt` 查看处理范围和跳过原因。
+- Android 路径不执行裁剪、改名、参数签名改写、引用混淆和自动反射改写。R8 的启用和应用 keep 规则沿用工程配置。发布时保留对应的 R8 `mapping.txt`。插件会为新增静态辅助方法生成规则，库模块通过 AGP 将规则传给消费方。最终 R8 仍可优化调用方或裁剪整个未使用的类。
+- Android 路径保留原编译器引导调用，禁止额外生成 `invokedynamic`、`MethodHandles` 查找及 `Thread.threadId()`。默认按整类跳过协程状态机、含挂起函数或 Compose 调用约定的类、接口、枚举、记录、资源类和可识别的 Room、Dagger、Hilt、Moshi、序列化生成类。生成类识别依赖名称、父类及方法特征，其他生成器可使用 `excludes`。混淆无法保护必须保密的凭据。
+
+### 构建与回归
+
+在仓库根目录执行以下命令。示例编译混合 Java/Kotlin 应用和一个 Android 库，应用在 Debug 与 Release 都开启三项变换。示例 Release 使用调试签名，仅供本地验证。
+
+```bash
+./gradlew -p android-plugin build
+./gradlew -p android-sample :app:assembleDebug :app:assembleRelease :app:bundleRelease :model:assembleRelease --configuration-cache
+python3 android-sample/verify.py
+```
+
+示例构建可加 `-PagpVersion=8.13.2` 切换 AGP，或分别加 `-Pbaseline` 和 `-PstringsOnly` 构建原始基线与仅字符串模式。`verify.py` 用于完整变换构建，检查示例 APK 与 AAB 的主 DEX、应用 mapping、类处理报告与 AAR 规则。基线构建后需重新执行完整变换构建再验证。
+
+设备测试会在指定的测试设备上覆盖安装 `dev.duck.sample`。将 `SERIAL` 换成 `adb devices` 的设备编号，按设备版本选择 `--api 21`、`26` 或 `34`。省略 `--bundletool` 可仅测 APK。每次启动都会核对本次运行标记、跨模块调用、协程、Compose 副作用和序列化往返结果。
+
+```bash
+python3 android-sample/verify.py --api 21 --serial SERIAL --bundletool /path/to/bundletool-all.jar
+```
+
 ## IntelliJ IDEA
 
 1. 打开项目目录，等待 Gradle 同步完成。

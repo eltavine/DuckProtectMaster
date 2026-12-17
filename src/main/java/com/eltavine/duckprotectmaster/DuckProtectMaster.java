@@ -6,6 +6,7 @@ import com.eltavine.duckprotectmaster.archive.DuckProtectFileUtils;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassPathResolver;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.ClassRepository;
 import com.eltavine.duckprotectmaster.classfile.hierarchy.DuckProtectClasspath;
+import com.eltavine.duckprotectmaster.config.AndroidTargetConfig;
 import com.eltavine.duckprotectmaster.config.HiddenOptionFlags;
 import com.eltavine.duckprotectmaster.exceptions.AssertionFailedException;
 import com.eltavine.duckprotectmaster.exceptions.DuckProtectException;
@@ -219,7 +220,14 @@ public class DuckProtectMaster extends LicenseDetails {
         return string;
     }
 
+    private AndroidTargetConfig androidTarget;
+
     public DuckProtectMaster(String[] strings, ObservableHolder observableHolder) throws DuckProtectException, IOException {
+        this(strings, observableHolder, null);
+    }
+
+    DuckProtectMaster(String[] strings, ObservableHolder observableHolder, AndroidTargetConfig androidTarget) throws DuckProtectException, IOException {
+        this.androidTarget = androidTarget;
         acquireInstanceLock();
         ObservableHolder observableHolder1 = new ObservableHolder();
         if (strings.length == 0) {
@@ -1235,7 +1243,9 @@ public class DuckProtectMaster extends LicenseDetails {
             PrintWriter printWriter
     ) throws DuckProtectException, DuckProtectScriptParseException, IOException {
         ObservableHolder observableHolder3 = new ObservableHolder();
-        DuckProtectClasspath duckprotectClasspath = new DuckProtectClasspath(System.getProperty("java.class.path"));
+        DuckProtectClasspath duckprotectClasspath = androidTarget == null
+                ? new DuckProtectClasspath(System.getProperty("java.class.path"))
+                : DuckProtectClasspath.forAndroid(androidTarget);
         ClassRepository classRepository1 = new ClassRepository(observableHolder3, duckprotectClasspath, bl, bl3, DuckProtectFileUtils.caseSensitiveFileSystem, bl5, this);
         ScriptEnvironment scriptEnvironment1 = new ScriptEnvironment(
                 classRepository1, duckprotectClasspath, bl, string1, string2, string3, string4, string5, string6, string7, bl2, bl4, bl5
@@ -1368,6 +1378,10 @@ public class DuckProtectMaster extends LicenseDetails {
 
         if (!bl1 && !HiddenOptionFlags.PARSE_ONLY) {
             duckprotectScriptASTInput.execute(null, scriptEnvironment1);
+            if (androidTarget != null && (scriptEnvironment1.getErrorCount() != 0 || scriptEnvironment1.getSeriousErrorCount() != 0)) {
+                printWriter1.flush();
+                throw new DuckProtectProcessingException("Android class processing failed. See " + string8);
+            }
         }
 
         String string10 = DuckProtectUtils.getBracketedTimestamp() + " Terminating normally.";

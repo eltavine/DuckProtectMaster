@@ -66,6 +66,7 @@ import com.eltavine.duckprotectmaster.classfile.insn.LocalVariableIndex;
 import com.eltavine.duckprotectmaster.classfile.insn.LocalVariableList;
 import com.eltavine.duckprotectmaster.classfile.insn.MethodBytecode;
 import com.eltavine.duckprotectmaster.classfile.insn.SimpleInstruction;
+import com.eltavine.duckprotectmaster.config.AndroidTargetConfig;
 import com.eltavine.duckprotectmaster.config.HiddenOptionFlags;
 import com.eltavine.duckprotectmaster.config.IgnoreMissingReferencesSpec;
 import com.eltavine.duckprotectmaster.config.ObfuscateOptions;
@@ -2229,7 +2230,14 @@ public class ProgramClass extends ClassFileBase implements NodeVisitor, ClassCha
             ThreeKeyMultiMap threeKeyMultiMap,
             int ba
     ) throws DuckProtectException, IOException {
-        super(inputFileLocation, classFileInputStream.getDigest(), ba);
+        this(classFileInputStream, inputFileLocation, observableHolder, listenerRegistry1, printWriter, threeKeyMultiMap, ba, null);
+    }
+
+    public ProgramClass(
+            ClassFileInputStream classFileInputStream, InputFileLocation inputFileLocation, ObservableHolder observableHolder,
+            ListenerRegistry listenerRegistry1, PrintWriter printWriter, ThreeKeyMultiMap threeKeyMultiMap, int ba, AndroidTargetConfig target
+    ) throws DuckProtectException, IOException {
+        super(inputFileLocation, classFileInputStream.getDigest(), ba, target);
         observableHolder.setValue("Opening " + inputFileLocation.getName());
         this.statusHolder = observableHolder;
         this.listenerRegistry = listenerRegistry1;
@@ -5744,7 +5752,7 @@ public class ProgramClass extends ClassFileBase implements NodeVisitor, ClassCha
             ScriptEnvironment scriptEnvironment1
     ) throws DuckProtectException, IOException {
         label74:
-        if (this.supportsJava9()) {
+        if (!this.isAndroidTarget() && this.supportsJava9()) {
             boolean bl;
             if (stringEncryptionExclusionSpec != null) {
                 if (stringEncryptionExclusionSpec.isClassExcluded(this)) {

@@ -4,9 +4,11 @@ import com.eltavine.duckprotectmaster.archive.ArchiveZipFile;
 import com.eltavine.duckprotectmaster.archive.TempFileManager;
 import com.eltavine.duckprotectmaster.archive.DuckProtectFileUtils;
 import com.eltavine.duckprotectmaster.classfile.ClassFileBase;
+import com.eltavine.duckprotectmaster.config.AndroidTargetConfig;
 import com.eltavine.duckprotectmaster.config.HiddenOptionFlags;
 import com.eltavine.duckprotectmaster.exceptions.ClassFileLoadException;
 import com.eltavine.duckprotectmaster.exceptions.DuckProtectException;
+import com.eltavine.duckprotectmaster.exceptions.DuckProtectProcessingException;
 import com.eltavine.duckprotectmaster.log.MessageReporter;
 import com.eltavine.duckprotectmaster.util.ChangeObservable;
 import com.eltavine.duckprotectmaster.util.JavaRuntimeVersion;
@@ -48,6 +50,11 @@ public class DuckProtectClasspath extends ChangeObservable {
     public boolean jrtAvailable;
     public String classpath;
     public Integer releaseVersion;
+    public final AndroidTargetConfig androidTarget;
+
+    public static DuckProtectClasspath forAndroid(AndroidTargetConfig target) throws DuckProtectException, IOException {
+        return new DuckProtectClasspath(target.libraryPath, null, DuckProtectUtils.createHashSet(), target);
+    }
 
     public static FileSystem openJrtFileSystem(String string) {
         FileSystem fileSystem = null;
@@ -436,6 +443,11 @@ public class DuckProtectClasspath extends ChangeObservable {
         } catch (ClassFileLoadException classFileLoadException) {
         }
 
+        if (!bl && androidTarget != null) {
+            throw new DuckProtectProcessingException(
+                    "Missing java/lang/Object in Android boot classpath for compileSdk " + androidTarget.compileSdk);
+        }
+
         if (!bl && JavaRuntimeVersion.isRuntimeAtLeastJava8()) {
             String string = this.findJavaHome();
             if (string != null) {
@@ -557,6 +569,11 @@ public class DuckProtectClasspath extends ChangeObservable {
     }
 
     public DuckProtectClasspath(String string, Integer integer, Set set1) throws DuckProtectException, IOException {
+        this(string, integer, set1, null);
+    }
+
+    private DuckProtectClasspath(String string, Integer integer, Set set1, AndroidTargetConfig target) throws DuckProtectException, IOException {
+        this.androidTarget = target;
         this.classpath = expandClasspath(string, set1);
         this.releaseVersion = integer;
     }

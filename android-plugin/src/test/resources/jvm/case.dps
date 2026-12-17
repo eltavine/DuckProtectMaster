@@ -1,0 +1,4 @@
+open "before.jar";
+exclude public *.^* and *.* public * and *.* public *(*);
+obfuscate obfuscateFlow=light encryptStringLiterals=normal lineNumbers=keep exceptionObfuscation=none methodParameterChanges=none;
+saveAll "out";

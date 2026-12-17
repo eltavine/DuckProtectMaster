@@ -2555,7 +2555,7 @@ public class ClassRepository extends ChangeObservable implements NodeVisitor, Cl
                         }
 
                         ProgramClass programClass1 = new ProgramClass(
-                                classFileInputStream, inputFileLocation, this.statusHolder, listenerRegistry1, printWriter, threeKeyMultiMap
+                                classFileInputStream, inputFileLocation, this.statusHolder, listenerRegistry1, printWriter, threeKeyMultiMap, 0, this.classpath.androidTarget
                         );
                         String string1 = programClass1.getClassName();
                         if (bl2) {
@@ -3093,7 +3093,7 @@ public class ClassRepository extends ChangeObservable implements NodeVisitor, Cl
                     bl
             );
             if ((HiddenOptionFlags.TRANSLATE_KOTLIN || HiddenOptionFlags.TRANSLATE_KOTLIN_METADATA)
-                    && programClass1.isFinal()
+                    && !programClass1.isAndroidTarget() && programClass1.isFinal()
                     && this.isSubclass(programClass1.getClassName(), "kotlin/jvm/internal/CallableReference")) {
                 this.registerKotlinCallableReference(programClass1);
                 if (programClass1.hasVersionedVariants()) {

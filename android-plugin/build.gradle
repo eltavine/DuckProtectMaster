@@ -1,0 +1,44 @@
+plugins {
+    id 'java-gradle-plugin'
+}
+
+group = 'com.eltavine.duckprotectmaster'
+version = '0.1.0'
+
+repositories {
+    google { content { includeGroupByRegex 'com\\.android(\\..*)?' } }
+    mavenCentral()
+}
+
+configurations {
+    engine { transitive = false }
+}
+
+dependencies {
+    compileOnly 'com.android.tools.build:gradle-api:8.10.1'
+    implementation 'org.ow2.asm:asm-tree:9.8'
+    engine 'com.eltavine.duckprotectmaster:DuckProtectMaster:0.1.0'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    from(configurations.engine) { rename { 'duckprotect-engine.jar' } }
+}
+
+gradlePlugin {
+    plugins {
+        duckProtect {
+            id = 'com.eltavine.duckprotect.android'
+            implementationClass = 'com.eltavine.duckprotectmaster.gradle.DuckProtectPlugin'
+        }
+    }
+}
+
+test { useJUnitPlatform() }

@@ -3695,7 +3695,7 @@ public class ObfuscationEngine extends ObfuscatorEngineBase {
             MutableInt mutableInt,
             ScriptEnvironment scriptEnvironment1
     ) {
-        return !HiddenOptionFlags.NO_REFERENCE_PARAMETER_KEYS
+        return scriptEnvironment1.classpath.androidTarget == null && !HiddenOptionFlags.NO_REFERENCE_PARAMETER_KEYS
                 && HiddenOptionFlags.OBFUSCATE_REFERENCES_INDY
                 && referenceObfuscationExclusions != null
                 && !scriptEnvironment1.hasMicroEditionClasses()

@@ -1137,7 +1137,7 @@ public class IntegerConstantEncryptor {
             arrayList.add(new ConstantRefInstruction(184, resolvedMethodRefConstant));
             ConstantPool constantPool2;
             String string;
-            if (this.currentClass.supportsJava19()) {
+            if (this.currentClass.canEmitThreadId()) {
                 ResolvedMethodRefConstant resolvedMethodRefConstant1 = constantPool1.getOrAddMethodRef(
                         "java/lang/Thread", "threadId", "()J", list1, classMemberLookup1, classResolver1
                 );

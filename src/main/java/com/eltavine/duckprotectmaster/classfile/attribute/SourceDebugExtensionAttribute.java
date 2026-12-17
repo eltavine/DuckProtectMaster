@@ -40,6 +40,9 @@ public class SourceDebugExtensionAttribute extends Attribute implements Utf8Cons
 
     @Override
     public void remapClassNames(Object object1, Object object2, Object object3, Object object) throws DuckProtectProcessingException {
+        if (getOwningClass().isAndroidTarget()) {
+            return;
+        }
         HashMap hashMap = (HashMap) object;
         String string = new String(this.debugExtension);
         if ((HiddenOptionFlags.TRANSLATE_KOTLIN || HiddenOptionFlags.TRANSLATE_KOTLIN_METADATA) && string.startsWith("SMAP") && string.indexOf("Kotlin") > -1) {

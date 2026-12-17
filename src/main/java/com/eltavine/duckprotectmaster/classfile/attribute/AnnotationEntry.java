@@ -293,6 +293,7 @@ public class AnnotationEntry extends ClassFileComponent implements AnnotationEle
                 || !(constantPoolEntry instanceof ConstantUtf8)
                 || !((ConstantUtf8) constantPoolEntry).getValue().equals("Lkotlin/Metadata;")
                 || !HiddenOptionFlags.TRANSLATE_KOTLIN && !HiddenOptionFlags.TRANSLATE_KOTLIN_METADATA
+                || classFileComponent.getOwningClass().isAndroidTarget()
                 ? new AnnotationEntry(classFileComponent, ba, constantPoolEntry, classFileInputStream, listMultimap)
                 : new KotlinMetadataAnnotation(classFileComponent, ba, constantPoolEntry, classFileInputStream, listMultimap);
     }
